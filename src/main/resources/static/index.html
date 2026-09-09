@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель керування AI-Помічником</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f4f7f6; color: #333; }
+        .container { max-width: 600px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin: 0 auto; }
+        h1 { margin-top: 0; color: #007bff; }
+        .upload-area { border: 2px dashed #007bff; padding: 25px; text-align: center; border-radius: 8px; background: #f8f9fa; cursor: pointer; }
+        input[type="file"] { display: none; }
+        .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 15px; }
+        .btn:hover { background: #0056b3; }
+        #status { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>База знань AI-помічника</h1>
+    <p>Завантажте PDF або TXT файл з інформацією вашого сайту чи компанії:</p>
+
+    <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+        <p id="fileName">Клацніть сюди, щоб обрати файл (.pdf, .txt)</p>
+        <input type="file" id="fileInput" accept=".pdf,.txt" onchange="updateFileName()">
+    </div>
+
+    <button class="btn" onclick="uploadFile()">Завантажити в базу знань</button>
+    <div id="status"></div>
+</div>
+
+<script>
+    function updateFileName() {
+        const input = document.getElementById('fileInput');
+        if (input.files.length > 0) {
+            document.getElementById('fileName').innerText = "Обрано: " + input.files[0].name;
+        }
+    }
+
+    async function uploadFile() {
+        const input = document.getElementById('fileInput');
+        const status = document.getElementById('status');
+
+        if (input.files.length === 0) {
+            status.style.color = "red";
+            status.innerText = "Будь ласка, оберіть файл!";
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", input.files[0]);
+
+        status.style.color = "black";
+        status.innerText = "Завантаження та обробка...";
+
+        try {
+            const response = await fetch('/api/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.text();
+            if (response.ok) {
+                status.style.color = "green";
+                status.innerText = result;
+            } else {
+                status.style.color = "red";
+                status.innerText = result;
+            }
+        } catch (e) {
+            status.style.color = "red";
+            status.innerText = "Помилка з'єднання!";
+        }
+    }
+</script>
+
+<!-- Підключаємо виринаючий віджет -->
+<script src="widget.js"></script>
+</body>
+</html>
