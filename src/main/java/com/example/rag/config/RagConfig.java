@@ -4,6 +4,7 @@ import com.example.rag.service.AssistantService;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.embedding.onnx.allminilml6v2.AllMiniLmL6V2EmbeddingModel;
 import dev.langchain4j.model.embedding.onnx.bgesmallen.BgeSmallEnEmbeddingModel;
 import dev.langchain4j.model.openai.OpenAiChatModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
@@ -24,18 +25,21 @@ public class RagConfig {
         return OpenAiChatModel.builder()
                 .baseUrl("http://localhost:11434/v1")
                 .apiKey("ollama")
-//                .modelName("qwen2.5:7b-instruct")
-                .modelName("qwen2.5:3b")  // замість 7b — у 2 рази менше, відповіді швидші
+                .modelName("qwen2.5:7b-instruct")
+                //.modelName("qwen2.5:3b")  // замість 7b — у 2 рази менше, відповіді швидші
                 .maxRetries(0)          // ← Не пробувати повторно
-                .maxTokens(512)        // ← Ліміт вихідних токенів (не дає моделі "задумуватись")
+                .maxTokens(1024)        // ← Ліміт вихідних токенів (не дає моделі "задумуватись")
                 .temperature(0.1)
-                .timeout(Duration.ofSeconds(180))  // ← Додаємо 3 хвилини на відповідь
+                .timeout(Duration.ofSeconds(90))  // ← Додаємо 1 хвилину на відповідь
                 .build();
     }
 
     @Bean
     public EmbeddingModel embeddingModel() {
-        return new BgeSmallEnEmbeddingModel();
+//        return new BgeSmallEnEmbeddingModel();
+
+        // Легша модель для швидкості (замість BGE)
+        return new AllMiniLmL6V2EmbeddingModel();
     }
 
     @Bean
@@ -49,8 +53,8 @@ public class RagConfig {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(3)           // ← Кількість шматків для контексту (3–5)
-                .minScore(0.6)           // ← Поріг релевантності (0.5–0.8)
+                .maxResults(7)           // ← Кількість шматків для контексту (3–5)
+                .minScore(0.4)           // ← Поріг релевантності (0.5–0.8)
                 .build();
     }
 

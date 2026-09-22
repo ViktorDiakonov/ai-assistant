@@ -22,34 +22,40 @@
 
 	<dependencies>
 		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
+		</dependency>
+
+		<!-- LangChain4j core -->
+		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
+
+		<!-- LangChain4j Spring Boot starter -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-spring-boot-starter</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
+
+		<!-- OpenAI-сумісний клієнт (для Ollama) -->
+		<dependency>
+			<groupId>dev.langchain4j</groupId>
+			<artifactId>langchain4j-open-ai</artifactId>
+			<version>${langchain4j.version}</version>
+		</dependency>
+
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
+
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-embeddings-bge-small-en</artifactId>
-			<version>${langchain4j.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
-		</dependency>
-
-		<!-- Замініть langchain4j-open-ai-spring-boot-starter на: -->
-		<dependency>
-			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-open-ai</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 
@@ -60,17 +66,16 @@
 			<version>${langchain4j.version}</version>
 		</dependency>
 
-		<!-- Видаліть langchain4j-embeddings-bge-small-en-q і додайте це: -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-embeddings-bge-small-en</artifactId>
+			<artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 
-		<!-- 4. Парсер PDF -->
+		<!-- Парсер документів Apache Tika (PDF, DOCX, XLSX, TXT) -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-document-parser-apache-pdfbox</artifactId>
+			<artifactId>langchain4j-document-parser-apache-tika</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 	</dependencies>
