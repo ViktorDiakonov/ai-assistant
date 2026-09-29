@@ -27,10 +27,10 @@ public class RagConfig {
                 .apiKey("ollama")
                 .modelName("qwen2.5:7b-instruct")
                 //.modelName("qwen2.5:3b")  // замість 7b — у 2 рази менше, відповіді швидші
-                .maxRetries(0)          // ← Не пробувати повторно
-                .maxTokens(1024)        // ← Ліміт вихідних токенів (не дає моделі "задумуватись")
+                .maxRetries(1)          // ← Не пробувати повторно
+                .maxTokens(1024)
                 .temperature(0.1)
-                .timeout(Duration.ofSeconds(90))  // ← Додаємо 1 хвилину на відповідь
+                .timeout(Duration.ofSeconds(180))
                 .build();
     }
 
@@ -53,8 +53,8 @@ public class RagConfig {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(7)           // ← Кількість шматків для контексту (3–5)
-                .minScore(0.4)           // ← Поріг релевантності (0.5–0.8)
+                .maxResults(15)           // найкращий варіант 5
+                .minScore(0.3)           // 0.7 дає 87.5%
                 .build();
     }
 

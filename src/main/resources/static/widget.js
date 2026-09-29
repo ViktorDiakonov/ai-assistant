@@ -2,7 +2,7 @@
     const style = document.createElement('style');
     style.innerHTML = `
         #ai-widget-button { position: fixed; bottom: 20px; right: 20px; width: 60px; height: 60px; border-radius: 50%; background: #007bff; color: white; border: none; cursor: pointer; font-size: 24px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 9999; }
-        #ai-widget-box { display: none; position: fixed; bottom: 90px; right: 20px; width: 340px; height: 450px; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); flex-direction: column; overflow: hidden; font-family: sans-serif; z-index: 9999; }
+        #ai-widget-box { display: none; position: fixed; bottom: 90px; right: 20px; width: 350px; height: 650px; background: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.15); flex-direction: column; overflow: hidden; font-family: sans-serif; z-index: 9999; }
         .ai-header { background: #007bff; color: white; padding: 12px; font-weight: bold; }
         .ai-messages { flex: 1; padding: 10px; overflow-y: auto; font-size: 14px; display: flex; flex-direction: column; gap: 8px; }
         .msg { padding: 8px 12px; border-radius: 8px; max-width: 80%; word-break: break-word; }
