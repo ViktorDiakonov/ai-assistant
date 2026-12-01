@@ -1,3 +1,6 @@
+/**
+ * @author Віктор Дьяконов
+ */
 package com.example.rag;
 
 import org.springframework.boot.SpringApplication;

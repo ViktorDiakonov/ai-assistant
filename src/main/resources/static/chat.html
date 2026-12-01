@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Корпоративний довідник "Щедро"</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: url('/images/bg_page_white.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+        }
+        .header {
+            background: #454545;
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .chat-container {
+            flex: 1;
+            max-width: 900px;
+            width: 100%;
+            margin: 20px auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg {
+            padding: 12px 16px;
+            border-radius: 10px;
+            max-width: 80%;
+            word-break: break-word;
+            line-height: 1.5;
+        }
+        .user {
+            background: #e3f2fd;
+            align-self: flex-end;
+        }
+        .bot {
+            background: #f1f1f1;
+            align-self: flex-start;
+        }
+        .input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+            padding: 10px;
+            background: white;
+        }
+        .input-area input {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 12px 15px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 15px;
+        }
+        .input-area input:focus {
+            border-color: #007bff;
+        }
+        .input-area button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin-left: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .input-area button:hover {
+            background: #0056b3;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #888;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            margin-top: auto;
+        }
+
+        /* Стилі для структурованої відповіді */
+        .msg.bot h2 { font-size: 1.3em; margin: 12px 0 6px 0; color: #2c3e50; border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+        .msg.bot h3 { font-size: 1.1em; margin: 10px 0 4px 0; color: #34495e; }
+        .msg.bot p { margin: 6px 0; line-height: 1.5; }
+        .msg.bot ul, .msg.bot ol { margin: 6px 0 6px 20px; padding: 0; }
+        .msg.bot li { margin-bottom: 4px; line-height: 1.4; }
+        .msg.bot strong { color: #1a252f; font-weight: 600; }
+        .msg.bot code { background: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-family: monospace; font-size: 0.9em; }
+        .msg.bot blockquote { border-left: 3px solid #007bff; padding-left: 10px; margin: 6px 0; color: #555; font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="header">Корпоративний довідник "Щедро"</div>
+
+<div class="chat-container">
+    <div class="messages" id="messages">
+        <div class="msg bot">Вітаю! Готовий допомогти.</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="input" placeholder="Напишіть запитання..." autocomplete="off" />
+        <button id="send">Надіслати</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<!--<script>-->
+<!--    const messages = document.getElementById('messages');-->
+<!--    const input = document.getElementById('input');-->
+<!--    const sendBtn = document.getElementById('send');-->
+
+<!--    async function sendMessage() {-->
+<!--        const text = input.value.trim();-->
+<!--        if (!text) return;-->
+
+<!--        // Додаємо повідомлення користувача-->
+<!--        const userMsg = document.createElement('div');-->
+<!--        userMsg.className = 'msg user';-->
+<!--        userMsg.textContent = text;-->
+<!--        messages.appendChild(userMsg);-->
+
+<!--        input.value = '';-->
+<!--        messages.scrollTop = messages.scrollHeight;-->
+
+<!--        // Індикатор завантаження-->
+<!--        const loadingMsg = document.createElement('div');-->
+<!--        loadingMsg.className = 'msg bot';-->
+<!--        loadingMsg.textContent = 'Думаю...';-->
+<!--        messages.appendChild(loadingMsg);-->
+<!--        messages.scrollTop = messages.scrollHeight;-->
+
+<!--        try {-->
+<!--            const response = await fetch('/api/chat', {-->
+<!--                method: 'POST',-->
+<!--                headers: { 'Content-Type': 'application/json' },-->
+<!--                body: JSON.stringify({ message: text })-->
+<!--            });-->
+<!--            const data = await response.json();-->
+
+<!--            // Замінюємо індикатор на відповідь-->
+<!--            const safeHtml = DOMPurify.sanitize(data.html || data.answer);-->
+<!--            loadingMsg.innerHTML = safeHtml;-->
+<!--        } catch (e) {-->
+<!--            loadingMsg.textContent = 'Помилка з\'єднання.';-->
+<!--            loadingMsg.style.color = 'red';-->
+<!--        }-->
+<!--        messages.scrollTop = messages.scrollHeight;-->
+<!--    }-->
+
+<!--    sendBtn.onclick = sendMessage;-->
+<!--    input.onkeypress = (e) => { if (e.key === 'Enter') sendMessage(); };-->
+<!--</script>-->
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script>
+    const messages = document.getElementById('messages');
+    const input = document.getElementById('input');
+    const sendBtn = document.getElementById('send');
+
+    // Генеруємо унікальний ID сесії при відкритті сторінки
+    const sessionId = crypto.randomUUID();
+
+    async function sendMessage() {
+        const text = input.value.trim();
+        if (!text) return;
+
+        // Додаємо повідомлення користувача
+        const userMsg = document.createElement('div');
+        userMsg.className = 'msg user';
+        userMsg.textContent = text;
+        messages.appendChild(userMsg);
+
+        input.value = '';
+        messages.scrollTop = messages.scrollHeight;
+
+        // Індикатор завантаження
+        const loadingMsg = document.createElement('div');
+        loadingMsg.className = 'msg bot';
+        loadingMsg.textContent = 'Думаю...';
+        messages.appendChild(loadingMsg);
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: text,
+                    sessionId: sessionId
+                })
+            });
+            const data = await response.json();
+
+            // Замінюємо індикатор на відповідь
+            const safeHtml = DOMPurify.sanitize(data.html || data.answer);
+            loadingMsg.innerHTML = safeHtml;
+        } catch (e) {
+            loadingMsg.textContent = 'Помилка з\'єднання.';
+            loadingMsg.style.color = 'red';
+        }
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    sendBtn.onclick = sendMessage;
+    input.onkeypress = (e) => { if (e.key === 'Enter') sendMessage(); };
+</script>
+<footer>Корпоративний довідник може помилятися. Перевіряйте важливу інформацію.</footer>
+</body>
+</html>

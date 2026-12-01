@@ -6,35 +6,94 @@
     <title>Панель керування AI-Помічником</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f4f7f6; color: #333; }
-        .container { max-width: 600px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin: 0 auto; }
+        .container { max-width: 700px; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin: 0 auto; }
         h1 { margin-top: 0; color: #007bff; }
+        h2 { margin-top: 30px; color: #2c3e50; font-size: 1.3em; border-bottom: 1px solid #e0e0e0; padding-bottom: 8px; }
         .upload-area { border: 2px dashed #007bff; padding: 25px; text-align: center; border-radius: 8px; background: #f8f9fa; cursor: pointer; }
         input[type="file"] { display: none; }
         .btn { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 16px; margin-top: 15px; }
         .btn:hover { background: #0056b3; }
         #status { margin-top: 15px; font-weight: bold; }
+
+        /* Список файлів */
+        #fileList { list-style: none; padding: 0; margin: 0; }
+        #fileList li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            background: #fafafa;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        #fileList li:last-child { border-bottom: none; }
+        #fileList .file-name { font-weight: 500; color: #2c3e50; }
+        #fileList .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        #fileList .delete-btn:hover { background: #c82333; }
+        .empty-message { color: #999; font-style: italic; padding: 10px 0; }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            color: #888;
+            font-size: 13px;
+            border-top: 1px solid #e0e0e0;
+            background: #fafafa;
+            margin-top: auto;
+        }
+
+        /* Стилі для структурованої відповіді */
+        .msg.bot h2 { font-size: 1.3em; margin: 12px 0 6px 0; color: #2c3e50; border-bottom: 1px solid #e0e0e0; padding-bottom: 4px; }
+        .msg.bot h3 { font-size: 1.1em; margin: 10px 0 4px 0; color: #34495e; }
+        .msg.bot p { margin: 6px 0; line-height: 1.5; }
+        .msg.bot ul, .msg.bot ol { margin: 6px 0 6px 20px; padding: 0; }
+        .msg.bot li { margin-bottom: 4px; line-height: 1.4; }
+        .msg.bot strong { color: #1a252f; font-weight: 600; }
+        .msg.bot code { background: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-family: monospace; font-size: 0.9em; }
+        .msg.bot blockquote { border-left: 3px solid #007bff; padding-left: 10px; margin: 6px 0; color: #555; font-style: italic; }
+        .msg.bot hr { border: none; border-top: 1px solid #e0e0e0; margin: 10px 0; }
+        .msg.bot a { color: #007bff; text-decoration: none; }
+        .msg.bot a:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
 
 <div class="container">
     <h1>База знань AI-помічника</h1>
-    <p>Завантажте PDF або TXT файл з інформацією вашого сайту чи компанії:</p>
+    <p>Завантажте PDF, DOCX, XLSX або TXT файл з інформацією вашого сайту чи компанії:</p>
 
     <div class="upload-area" onclick="document.getElementById('fileInput').click()">
-        <p id="fileName">Клацніть сюди, щоб обрати файл (.pdf, .txt)</p>
-        <input type="file" id="fileInput" accept=".pdf,.txt" onchange="updateFileName()">
+        <p id="fileName">Клацніть сюди, щоб обрати файли (.pdf, .docx, .xlsx, .txt)</p>
+        <input type="file" id="fileInput" accept=".pdf,.txt,.docx,.doc,.xlsx,.xls" multiple onchange="updateFileName()">
     </div>
 
     <button class="btn" onclick="uploadFile()">Завантажити в базу знань</button>
     <div id="status"></div>
+
+    <!-- СПИСОК ЗАВАНТАЖЕНИХ ФАЙЛІВ -->
+    <h2>Завантажені файли</h2>
+    <ul id="fileList">
+        <li class="empty-message">Завантаження списку...</li>
+    </ul>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
 <script>
     function updateFileName() {
         const input = document.getElementById('fileInput');
         if (input.files.length > 0) {
-            document.getElementById('fileName').innerText = "Обрано: " + input.files[0].name;
+            const names = Array.from(input.files).map(f => f.name).join(', ');
+            document.getElementById('fileName').innerText = "Обрано: " + names;
         }
     }
 
@@ -44,15 +103,17 @@
 
         if (input.files.length === 0) {
             status.style.color = "red";
-            status.innerText = "Будь ласка, оберіть файл!";
+            status.innerText = "Будь ласка, оберіть хоча б один файл!";
             return;
         }
 
         const formData = new FormData();
-        formData.append("file", input.files[0]);
+        for (const file of input.files) {
+            formData.append("files", file);
+        }
 
         status.style.color = "black";
-        status.innerText = "Завантаження та обробка...";
+        status.innerText = "Завантаження та обробка " + input.files.length + " файлів...";
 
         try {
             const response = await fetch('/api/upload', {
@@ -64,6 +125,9 @@
             if (response.ok) {
                 status.style.color = "green";
                 status.innerText = result;
+                input.value = '';  // Очищаємо поле вибору
+                document.getElementById('fileName').innerText = "Клацніть сюди, щоб обрати файли (.pdf, .docx, .xlsx, .txt)";
+                loadFiles();  // Оновлюємо список
             } else {
                 status.style.color = "red";
                 status.innerText = result;
@@ -73,6 +137,56 @@
             status.innerText = "Помилка з'єднання!";
         }
     }
+
+    // === СПИСОК ФАЙЛІВ ===
+    async function loadFiles() {
+        const list = document.getElementById('fileList');
+        try {
+            const response = await fetch('/api/files');
+            const files = await response.json();
+
+            list.innerHTML = '';
+            if (files.length === 0) {
+                list.innerHTML = '<li class="empty-message">Немає завантажених файлів</li>';
+                return;
+            }
+
+            files.forEach(file => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span class="file-name">📄 ${file}</span>
+                    <button class="delete-btn" onclick="deleteFile('${file.replace(/'/g, "\\'")}')">Видалити</button>
+                `;
+                list.appendChild(li);
+            });
+        } catch (e) {
+            list.innerHTML = '<li class="empty-message" style="color: red;">Помилка завантаження списку</li>';
+            console.error('Помилка loadFiles:', e);
+        }
+    }
+
+    async function deleteFile(filename) {
+        if (!confirm('Видалити файл "' + filename + '"?')) return;
+
+        try {
+            const response = await fetch('/api/files/' + encodeURIComponent(filename), {
+                method: 'DELETE'
+            });
+            const result = await response.text();
+
+            if (response.ok) {
+                alert(result);
+                loadFiles();  // Оновлюємо список
+            } else {
+                alert('Помилка: ' + result);
+            }
+        } catch (e) {
+            alert('Помилка з\'єднання: ' + e.message);
+        }
+    }
+
+    // Завантажуємо список при відкритті сторінки
+    document.addEventListener('DOMContentLoaded', loadFiles);
 </script>
 
 <!-- Підключаємо виринаючий віджет -->

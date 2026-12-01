@@ -20,7 +20,15 @@
 		<langchain4j.version>0.35.0</langchain4j.version>
 	</properties>
 
+	<repositories>
+		<repository>
+			<id>langchain4j-community</id>
+			<url>https://maven.pkg.github.com/langchain4j/langchain4j-community</url>
+		</repository>
+	</repositories>
+
 	<dependencies>
+		<!-- Spring Boot -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-web</artifactId>
@@ -33,50 +41,59 @@
 			<version>${langchain4j.version}</version>
 		</dependency>
 
-		<!-- LangChain4j Spring Boot starter -->
-		<dependency>
-			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-spring-boot-starter</artifactId>
-			<version>${langchain4j.version}</version>
-		</dependency>
-
-		<!-- OpenAI-сумісний клієнт (для Ollama) -->
+		<!-- OpenAI-сумісний клієнт (для Ollama/Azure) -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-open-ai</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 
+		<!-- Azure OpenAI -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-open-ai-spring-boot-starter</artifactId>
+			<artifactId>langchain4j-azure-open-ai</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 
-		<dependency>
-			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-embeddings-bge-small-en</artifactId>
-			<version>${langchain4j.version}</version>
-		</dependency>
-
-		<!-- 2. Векторна база даних в пам'яті -->
-		<dependency>
-			<groupId>dev.langchain4j</groupId>
-			<artifactId>langchain4j-easy-rag</artifactId>
-			<version>${langchain4j.version}</version>
-		</dependency>
-
+		<!-- Embedding модель -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-embeddings-all-minilm-l6-v2</artifactId>
 			<version>${langchain4j.version}</version>
 		</dependency>
 
-		<!-- Парсер документів Apache Tika (PDF, DOCX, XLSX, TXT) -->
+		<!-- Парсер документів -->
 		<dependency>
 			<groupId>dev.langchain4j</groupId>
 			<artifactId>langchain4j-document-parser-apache-tika</artifactId>
 			<version>${langchain4j.version}</version>
+		</dependency>
+
+		<!-- JVector (ТІЛЬКИ ОДНА ВЕРСІЯ!) -->
+		<dependency>
+			<groupId>dev.langchain4j</groupId>
+			<artifactId>langchain4j-community-jvector</artifactId>
+			<version>1.20.0-beta30</version>
+		</dependency>
+
+		<!-- Spring Security -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+
+		<!-- Markdown -->
+		<dependency>
+			<groupId>org.commonmark</groupId>
+			<artifactId>commonmark</artifactId>
+			<version>0.22.0</version>
+		</dependency>
+
+		<!-- Gson (для сумісності з LangChain4j 0.35.0) -->
+		<dependency>
+			<groupId>com.google.code.gson</groupId>
+			<artifactId>gson</artifactId>
+			<version>2.13.2</version>
 		</dependency>
 	</dependencies>
 
